@@ -1,347 +1,335 @@
-"use client";
+/* eslint-disable @next/next/no-img-element */
+// As capturas usam <img> com versões já prontas em /public/site, e não next/image:
+// assim não consomem a cota de otimização de imagens da Vercel.
+import BotaoPreferenciasCookies from "./components/BotaoPreferenciasCookies";
+import MenuTopo from "./components/MenuTopo";
+import ZoomImagens from "./components/ZoomImagens";
+import "./v7.css";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import {
-  CheckCircle2, Mail, Package, DollarSign, CreditCard, Database,
-  ArrowRight, Menu, X,
-} from "lucide-react";
-import { OPEN_COOKIE_PREFS_EVENT } from "./components/CookieConsent";
+const demonstracao = "https://tally.so/r/Bz5ERA";
+const whatsapp = (texto: string) => `https://wa.me/5511947460614?text=${encodeURIComponent(texto)}`;
+const whatsappDemonstracao = whatsapp("Olá! Quero conhecer a Nuvix Hub e agendar uma demonstração.");
 
-function WhatsAppIcon({ size = 22 }: { size?: number }) {
+const seloDemonstrativo = "Ambiente demonstrativo: Bella Casa Decor (empresa fictícia) • valores ilustrativos";
+const seloFiscal = "Captura real do módulo fiscal • Bella Casa Decor (empresa fictícia)";
+
+type Tela = { arquivo: string; titulo: string; texto: string; largura: number; altura: number };
+
+const painel: Tela = { arquivo: "painel-executivo", titulo: "Painel executivo", texto: "Acompanhe indicadores e prioridades da operação.", largura: 1600, altura: 1000 };
+const financeiro: Tela = { arquivo: "financeiro", titulo: "Financeiro", texto: "Visualize contas, resultados e fluxo financeiro.", largura: 1600, altura: 1000 };
+
+const telasFiscal: Tela[] = [
+  { arquivo: "fiscal-cadastro", titulo: "Cadastro fiscal", texto: "Organize os dados tributários dos produtos.", largura: 1600, altura: 1000 },
+  { arquivo: "fiscal-lote", titulo: "Configuração em lote", texto: "Atualize campos fiscais de vários produtos.", largura: 1440, altura: 1250 },
+  { arquivo: "fiscal-pendencias", titulo: "Pendências antes da emissão", texto: "Identifique campos necessários antes de enviar a nota.", largura: 1440, altura: 1300 },
+  { arquivo: "fiscal-rejeicoes", titulo: "Correção de rejeições", texto: "Consulte o motivo, corrija os dados e reenvie.", largura: 1440, altura: 1000 },
+];
+
+const telasSistema: Tela[] = [
+  painel,
+  financeiro,
+  { arquivo: "vendas-pdv", titulo: "Vendas e PDV", texto: "Organize a rotina de vendas e caixa.", largura: 1600, altura: 1000 },
+  { arquivo: "estoque", titulo: "Estoque", texto: "Acompanhe produtos e disponibilidade por loja.", largura: 1600, altura: 1000 },
+  { arquivo: "rh-ponto", titulo: "RH e ponto", texto: "Organize registros de jornada.", largura: 1600, altura: 1000 },
+];
+
+const ofertas = [
+  { id: "oferta-comercio", nome: "Comércio", texto: "Vendas, PDV, estoque e financeiro conectados.", botao: "Conversar sobre comércio", mensagem: "Olá! Quero uma demonstração para comércio" },
+  { id: "oferta-servicos", nome: "Serviços", texto: "Clientes, ordens de serviço, recebimentos e emissão fiscal compatível.", botao: "Conversar sobre serviços", mensagem: "Olá! Quero uma demonstração para serviços" },
+  { id: "oferta-contabilidade", nome: "Contabilidade", texto: "Avalie a emissão fiscal para múltiplos CNPJs e as condições do plano para escritórios.", botao: "Conversar sobre contabilidade", mensagem: "Olá! Quero uma demonstração para contabilidade" },
+];
+
+function Marca() {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.44 1.27 4.89L2 22l5.25-1.38A9.96 9.96 0 0 0 12.04 22c5.52 0 10-4.48 10-10s-4.48-10-10-10Zm0 18.24c-1.6 0-3.13-.43-4.45-1.24l-.32-.19-3.12.82.83-3.04-.21-.32a8.23 8.23 0 0 1-1.26-4.35c0-4.56 3.71-8.27 8.53-8.27 2.28 0 4.42.89 6.03 2.5a8.46 8.46 0 0 1 2.5 6.02c0 4.56-3.72 8.27-8.53 8.27Zm4.67-6.2c-.26-.13-1.53-.75-1.76-.84-.24-.09-.41-.13-.58.13-.17.26-.67.84-.82 1.01-.15.17-.3.19-.56.06-.26-.13-1.09-.4-2.07-1.28-.77-.68-1.29-1.53-1.44-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45-.06-.13-.58-1.4-.79-1.92-.21-.5-.42-.43-.58-.44h-.5c-.17 0-.45.06-.68.32-.24.26-.9.88-.9 2.15 0 1.27.92 2.5 1.05 2.67.13.17 1.82 2.78 4.41 3.9.62.27 1.1.43 1.47.55.62.2 1.18.17 1.62.1.5-.07 1.53-.62 1.74-1.23.22-.6.22-1.12.15-1.23-.06-.11-.24-.17-.5-.3Z"/>
-    </svg>
+    <>
+      <img className="official-logo" src="/site/simbolo-nuvixhub.png" alt="Símbolo Nuvix Hub" width={163} height={189} decoding="async" />
+      <span><strong>Nuvix</strong> <span style={{ fontWeight: 400 }}>Hub</span></span>
+    </>
   );
 }
 
-const contactLink = "https://tally.so/r/Bz5ERA";
-const whatsappLink = "https://wa.me/5511947460614?text=" + encodeURIComponent("Olá! Vim pelo site da Nuvix e quero saber mais.");
-
-function Logo() {
+function Captura({ tela, alt, sizes, principal = false }: { tela: Tela; alt: string; sizes: string; principal?: boolean }) {
+  const original = `/site/${tela.arquivo}.webp`;
   return (
-    <div className="flex items-center gap-3">
-      <div className="h-11 w-11 overflow-hidden rounded-2xl shadow-lg shadow-purple-200">
-        <Image src="/nuvixhub-icone.png" alt="Nuvix" width={44} height={44} className="h-full w-full object-cover" />
-      </div>
-      <p className="whitespace-nowrap text-2xl leading-none tracking-tight text-[#2B2A36]">
-        <span className="font-extrabold">Nuvix</span> <span className="font-medium">Hub</span>
-      </p>
-    </div>
+    <a aria-label={`Ampliar ${tela.titulo}`} className="zoom" href={original}>
+      <img
+        alt={alt}
+        sizes={sizes}
+        srcSet={`${[480, 800, 1200].map((l) => `/site/${tela.arquivo}-${l}.webp ${l}w`).join(", ")}, ${original} ${tela.largura}w`}
+        src={original}
+        width={tela.largura}
+        height={tela.altura}
+        decoding="async"
+        loading={principal ? "eager" : "lazy"}
+        fetchPriority={principal ? "high" : undefined}
+      />
+    </a>
   );
 }
 
-const beneficios = [
-  ["01", "Organize", "Centralize vendas, estoque, financeiro e operações."],
-  ["02", "Entenda", "Acompanhe faturamento, lucro, custos e margens."],
-  ["03", "Decida", "Use informações reais para planejar os próximos passos."],
-] as const;
-
-const funcionalidades = [
-  [CreditCard, "Vendas", "PDV, pedidos e canais comerciais."],
-  [DollarSign, "Financeiro e resultados", "Faturamento, lucro, CMV, margens e fluxo de caixa."],
-  [Package, "Estoque", "Produtos, movimentações, lotes e validade."],
-  [Database, "Gestão integrada", "Fiscal, CRM, serviços, logística e marketplaces."],
-] as const;
-
-const plans = [
-  {
-    nome: "Essencial", preco: "147", centavos: "90", destaque: false,
-    itens: ["Acesso às funcionalidades da plataforma", "Até 50 notas fiscais por mês"],
-  },
-  {
-    nome: "Plus", preco: "199", centavos: "90", destaque: true,
-    itens: [
-      "Acesso às mesmas funcionalidades",
-      "Emissão fiscal sem limite mensal definido comercialmente no plano atual, sujeita às condições contratuais aplicáveis",
-    ],
-  },
-] as const;
-
-function PlanCard({ p }: { p: (typeof plans)[number] }) {
+function Galeria({ telas, selo, nome }: { telas: Tela[]; selo: string; nome: string }) {
   return (
-    <div className={p.destaque
-      ? "rounded-2xl border-2 border-purple-600 bg-white p-5 md:p-6"
-      : "rounded-2xl border border-slate-200 bg-white p-5 md:p-6"}>
-      <p className="text-sm font-black uppercase tracking-wider text-slate-500">{p.nome}</p>
-      <p className="mt-2 flex items-baseline gap-1">
-        <span className="text-3xl font-black text-slate-950 md:text-4xl">R$ {p.preco}</span>
-        <span className="text-base font-bold text-slate-500">,{p.centavos}</span>
-        <span className="ml-1 text-sm font-semibold text-slate-400">/mês</span>
-      </p>
-      <div className="mt-4 grid gap-2.5">
-        {p.itens.map((item) => (
-          <div key={item} className="flex items-start gap-2.5">
-            <CheckCircle2 size={17} className="mt-0.5 flex-shrink-0 text-purple-600" />
-            <span className="text-sm leading-6 text-slate-600">{item}</span>
-          </div>
+    <>
+      <div aria-label={nome} className="v7gallery" role="region" tabIndex={0}>
+        {telas.map((tela) => (
+          <article className="v7slide" key={tela.arquivo}>
+            <Captura tela={tela} alt={tela.titulo} sizes="(max-width: 600px) 88vw, 480px" />
+            <div className="v7copy">
+              <strong>{tela.titulo}</strong>
+              <p>{tela.texto}</p>
+              <small>{selo}</small>
+            </div>
+          </article>
         ))}
       </div>
-      <a
-        href={contactLink}
-        className={p.destaque
-          ? "mt-5 block rounded-xl bg-purple-700 px-6 py-3.5 text-center font-bold text-white hover:bg-[#1b0b3a]"
-          : "mt-5 block rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-center font-bold text-slate-800 hover:border-purple-600 hover:text-purple-700"}
-      >
-        Escolher {p.nome}
-      </a>
-    </div>
+      <p className="demo-label">Deslize para ver mais telas · Toque para ampliar</p>
+    </>
   );
 }
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const navLinks = [
-    ["#produto", "Plataforma"],
-    ["#precos", "Preços"],
-    ["#contato", "Contato"],
-  ] as const;
-
   return (
-    <main className="overflow-hidden bg-white">
-      <header className="fixed left-0 right-0 top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <Logo />
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
-            {navLinks.map(([href, label]) => (
-              <a key={href} href={href} className="hover:text-purple-600">{label}</a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            <a href="https://nuvix-os-v2.vercel.app" className="hidden rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 hover:border-purple-600 md:inline-flex">
-              Entrar
-            </a>
-            <a href={contactLink} className="rounded-xl bg-purple-700 px-5 py-3 text-sm font-bold text-white hover:bg-[#1b0b3a]">
-              Demonstração
-            </a>
-            <button
-              type="button"
-              aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((v) => !v)}
-              className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-slate-700 md:hidden"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
+    <div className="v7">
+      <header>
+        <div className="wrap">
+          <a className="brand" href="#inicio"><Marca /></a>
+          <MenuTopo />
         </div>
-
-        {menuOpen && (
-          <nav className="border-t border-slate-100 bg-white px-6 py-4 md:hidden">
-            <div className="flex flex-col gap-1 text-base font-semibold text-slate-700">
-              {navLinks.map(([href, label]) => (
-                <a
-                  key={href}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl px-3 py-3 hover:bg-purple-50 hover:text-purple-700"
-                >
-                  {label}
-                </a>
-              ))}
-              <a
-                href="https://nuvix-os-v2.vercel.app"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-3 hover:bg-purple-50 hover:text-purple-700"
-              >
-                Entrar na plataforma
-              </a>
-            </div>
-          </nav>
-        )}
       </header>
 
-      {/* SEÇÃO 1 — HERO */}
-      <section className="noise pt-24 md:pt-32">
-        <div className="mx-auto max-w-3xl px-6 py-9 md:py-14">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }}>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-600">Organize. Entenda. Decida.</p>
-            <h1 className="mt-3 text-[28px] font-black leading-[1.15] tracking-tight text-slate-950 md:mt-4 md:text-6xl">
-              Entenda seus números. Tenha controle do seu negócio.
-            </h1>
-            <p className="mt-3 max-w-xl text-base leading-7 text-slate-600 md:mt-4 md:text-xl md:leading-8">
-              Vendas, financeiro, estoque e resultados em uma só plataforma.
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2.5 md:mt-7">
-              <a href={contactLink} className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-purple-700 px-6 py-3 text-sm font-bold text-white hover:bg-[#1b0b3a]">
-                Agendar demonstração <ArrowRight size={16} />
-              </a>
-              <a href="#produto" className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-800 hover:border-purple-600 hover:text-purple-700">
-                Conhecer a plataforma
-              </a>
+      <main>
+        <div className="hero" id="inicio">
+          <div className="wrap hero-grid">
+            <div>
+              <p className="eyebrow">Gestão empresarial para quem empreende no Brasil</p>
+              <h1>Emita notas fiscais, controle suas vendas e organize seu financeiro em um só lugar.</h1>
+              <p className="lead">Sistema de gestão para pequenos negócios, com emissão fiscal integrada e atendimento próximo. Conheça na prática como a Nuvix Hub pode ajudar sua empresa.</p>
+              <div className="actions">
+                <a className="btn" href={whatsappDemonstracao}>Conversar pelo WhatsApp →</a>
+                <a className="btn outline" href={demonstracao}>Agendar demonstração gratuita</a>
+              </div>
+              <p className="muted">A partir de R$ 147,90/mês · Demonstração sem compromisso</p>
             </div>
-
-            <a
-              href="/produto/painel.jpg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 block overflow-hidden rounded-2xl border border-purple-100 shadow-soft md:mt-8"
-            >
-              <Image
-                src="/produto/painel.jpg"
-                alt="Painel de indicadores do NuvixHub"
-                width={1600}
-                height={900}
-                priority
-                className="h-[190px] w-full object-cover object-top sm:h-[280px] md:h-auto md:object-contain"
-              />
-            </a>
-            <p className="mt-2 text-center text-xs text-slate-400">Painel de indicadores reais do NuvixHub — toque para ver completo</p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* SEÇÃO 2 — BENEFÍCIOS */}
-      <section className="px-6 py-10 md:py-16">
-        <div className="mx-auto max-w-5xl">
-          <div className="mx-auto mb-6 max-w-lg text-center md:mb-8">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-600">Benefícios</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-3xl">Mais clareza para administrar sua empresa.</h2>
+            <div>
+              <div className="shot">
+                <Captura tela={painel} alt="Painel executivo: ambiente demonstrativo" sizes="(max-width: 800px) 352px, 540px" principal />
+                <p className="demo-label">{seloDemonstrativo}</p>
+              </div>
+              <p className="image-hint">Tela real do sistema · Toque para ampliar</p>
+            </div>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            {beneficios.map(([num, title, desc]) => (
-              <div key={num} className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
-                <p className="text-xs font-black tracking-wide text-purple-600">{num}</p>
-                <p className="mt-1.5 text-base font-black text-slate-950">{title}</p>
-                <p className="mt-1.5 text-sm text-slate-500">{desc}</p>
+        </div>
+
+        <div className="trust">
+          <div className="wrap">
+            <span>✓ Vendas e estoque</span>
+            <span>✓ Financeiro e resultados</span>
+            <span>✓ Emissão fiscal</span>
+            <span>✓ Atendimento próximo</span>
+          </div>
+        </div>
+
+        <section className="fiscalproof">
+          <div className="wrap">
+            <h2>Emissão fiscal integrada à sua gestão</h2>
+            <p>Emita documentos fiscais compatíveis com sua operação e acompanhe as autorizações em um só lugar.</p>
+          </div>
+        </section>
+
+        <div className="quickproof">
+          <div className="wrap">
+            <strong>Conheça a experiência de quem já usa</strong>
+            <a href="#depoimento" style={{ color: "#6436a6", fontWeight: "bold" }}>Ouvir depoimento real de cliente →</a>
+          </div>
+        </div>
+
+        {/* #produto, #precos e #contato são âncoras da home anterior; continuam funcionando. */}
+        <span className="ancora" id="produto" />
+        <section id="solucoes">
+          <div className="wrap">
+            <p className="eyebrow">Para o seu negócio</p>
+            <h2>Uma gestão mais simples, do seu jeito.</h2>
+            <p className="copy">Você não precisa aprender termos complicados para ter mais controle. Escolha o que faz parte da sua rotina.</p>
+            <div className="segments">
+              <article className="segment">
+                <h3>Para quem tem loja</h3>
+                <p>Organize suas vendas, acompanhe o estoque e saiba o que entra e sai do caixa.</p>
+                <a href="#oferta-comercio">Ver solução para comércio →</a>
+              </article>
+              <article className="segment">
+                <h3>Para quem presta serviços</h3>
+                <p>Gerencie clientes, ordens de serviço, pagamentos e informações importantes de cada atendimento.</p>
+                <a href="#oferta-servicos">Ver solução para serviços →</a>
+              </article>
+              <article className="segment">
+                <h3>Para escritórios contábeis</h3>
+                <p>Conheça a solução fiscal para atender diferentes empresas com mais organização.</p>
+                <a href="#oferta-contabilidade">Ver solução para contabilidade →</a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="soft" id="ofertas">
+          <div className="wrap">
+            <h2>Encontre a solução para sua rotina</h2>
+            {ofertas.map((o) => (
+              <div id={o.id} key={o.id} style={{ padding: "20px 0", borderBottom: "1px solid #e5e1e9" }}>
+                <h3>{o.nome}</h3>
+                <p>{o.texto}</p>
+                <a className="btn" href={whatsapp(o.mensagem)}>{o.botao}</a>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* SEÇÃO 3 — FUNCIONALIDADES */}
-      <section id="produto" className="bg-slate-50 px-6 py-10 md:py-16">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-6 max-w-lg md:mb-8">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-600">Funcionalidades</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-3xl">Tudo o que você precisa para uma gestão conectada.</h2>
+        <section className="soft">
+          <div className="wrap split">
+            <div>
+              <p className="eyebrow">Financeiro sem complicação</p>
+              <h2>Saiba como está o dinheiro da sua empresa.</h2>
+              <p>Contas a pagar e receber, movimentações e relatórios em um só lugar. Tome decisões com as informações que seu negócio já gera todos os dias.</p>
+              <a className="btn outline" href="#conversa">Ver demonstração</a>
+            </div>
+            <div className="shot">
+              <Captura tela={financeiro} alt="Financeiro: ambiente demonstrativo" sizes="(max-width: 700px) 94vw, 540px" />
+              <p className="demo-label">{seloDemonstrativo}</p>
+            </div>
           </div>
-          <div className="grid gap-2.5 md:grid-cols-2">
-            {funcionalidades.map(([Icon, title, desc]) => (
-              <div key={title} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
-                <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg bg-purple-50 text-purple-600">
-                  <Icon size={18} />
-                </div>
-                <div>
-                  <p className="text-sm font-black text-slate-950">{title}</p>
-                  <p className="mt-0.5 text-xs leading-5 text-slate-500">{desc}</p>
-                </div>
+        </section>
+
+        <section className="fiscal" id="fiscal">
+          <div className="wrap split">
+            <div>
+              <p className="eyebrow">NuVixHub Fiscal</p>
+              <h2>Emita suas notas fiscais sem depender de outro sistema.</h2>
+              <p>Tenha a emissão de documentos fiscais integrada à sua rotina de gestão, com acompanhamento das autorizações.</p>
+              <div className="caps"><span>NF-e</span><span>NFS-e Nacional</span><span>CT-e</span></div>
+              <p className="muted">Disponibilidade sujeita ao tipo de documento, regime e compatibilidade da empresa. NFS-e utiliza o padrão nacional; emissores municipais próprios não são atendidos.</p>
+              <a className="btn" href="#conversa">Conhecer a solução fiscal</a>
+            </div>
+          </div>
+        </section>
+
+        <section className="soft">
+          <div className="wrap">
+            <p className="eyebrow">Fiscal na prática</p>
+            <h2>Mais clareza na hora de emitir suas notas.</h2>
+            <p>Configure produtos e resolva pendências com orientação da sua contabilidade.</p>
+            <Galeria telas={telasFiscal} selo={seloFiscal} nome="Galeria de telas do módulo fiscal" />
+          </div>
+        </section>
+
+        <section>
+          <div className="wrap">
+            <p className="eyebrow">Veja antes de contratar</p>
+            <h2>Conheça as telas do sistema que você vai usar.</h2>
+            <p className="image-hint">Explore a interface real em ambiente demonstrativo. Os valores exibidos nas telas não representam resultados de clientes.</p>
+            <Galeria telas={telasSistema} selo={seloDemonstrativo} nome="Galeria de telas do sistema" />
+          </div>
+        </section>
+
+        <section className="soft">
+          <div className="wrap">
+            <p className="eyebrow">Relacionamento de verdade</p>
+            <h2>Atendimento próximo faz diferença.</h2>
+            <p className="copy">Seu negócio tem suas particularidades. Por isso, a demonstração deve mostrar como a NuVixHub pode funcionar na sua rotina, sem prometer recursos que você não precisa.</p>
+            <div className="proof v7audio" id="depoimento">
+              <strong>Quem usa, conta como é</strong>
+              <p>Ouça o relato de um cliente da Nuvix Hub.</p>
+              {/* Arquivo original, sem recompressão: o volume é o da gravação. Só baixa ao tocar. */}
+              <audio controls preload="none" src="/site/depoimento-cliente.mp3">Seu navegador não suporta áudio.</audio>
+            </div>
+          </div>
+        </section>
+
+        <span className="ancora" id="precos" />
+        <section id="planos">
+          <div className="wrap">
+            <p className="eyebrow">Planos e preços</p>
+            <h2>Investimento previsível para sua empresa.</h2>
+            <div className="prices">
+              <div className="price">
+                <h3>Essencial</h3>
+                <div className="amount">R$ 147,90 <small>/mês</small></div>
+                <p>✓ Acesso às funcionalidades da plataforma</p>
+                <p>✓ Até 50 notas fiscais por mês</p>
+                <a className="btn outline" href={whatsapp("Olá! Tenho interesse no plano Essencial da Nuvix Hub.")}>Conhecer o Essencial</a>
               </div>
-            ))}
-          </div>
-          <a href="#produto" className="mt-4 inline-block text-sm font-bold text-purple-700 hover:underline">Ver todas as funcionalidades →</a>
-        </div>
-      </section>
-
-      {/* SEÇÃO 4 — CONFIANÇA E DEMONSTRAÇÃO */}
-      <section className="px-6 py-10 md:py-16">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-purple-100 bg-purple-50/50 p-5 md:p-8">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-600">Na prática</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-3xl">Conheça a NuvixHub na prática.</h2>
-          <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600 md:text-base">
-            Veja como as informações da sua empresa se conectam e ajudam você a acompanhar seus resultados.
-          </p>
-          <a
-            href="/produto/financeiro.jpg"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 block overflow-hidden rounded-xl border border-purple-100"
-          >
-            <Image
-              src="/produto/financeiro.jpg"
-              alt="Painel financeiro do NuvixHub"
-              width={1600}
-              height={900}
-              className="h-[210px] w-full object-cover object-top sm:h-[320px] md:h-auto md:object-contain"
-            />
-          </a>
-          <a href={contactLink} className="mt-4 inline-block text-sm font-bold text-purple-700 hover:underline">Solicitar demonstração →</a>
-        </div>
-      </section>
-
-      {/* SEÇÃO 5 — PLANOS */}
-      <section id="precos" className="px-6 py-10 md:py-16">
-        <div className="mx-auto max-w-3xl">
-          <div className="mb-6 text-center md:mb-8">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-600">Planos</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 md:text-3xl">Gestão completa. Planos simples.</h2>
-          </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            {plans.map((p) => (
-              <PlanCard key={p.nome} p={p} />
-            ))}
-          </div>
-          <div className="mt-8 text-center md:mt-10">
-            <p className="mx-auto max-w-xs text-base font-bold text-slate-950 md:max-w-sm md:text-lg">
-              Sua empresa gera informações todos os dias. Comece a utilizá-las para administrar melhor.
-            </p>
-            <a id="contato" href={contactLink} className="mt-4 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-purple-700 px-7 py-3.5 text-sm font-bold text-white hover:bg-[#1b0b3a]">
-              Agendar demonstração <Mail size={16} />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-slate-100 px-6 py-12">
-        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-4">
-          <div>
-            <Logo />
-            <p className="mt-5 leading-7 text-slate-600">Plataforma operacional para empresas que precisam de mais controle, integração e velocidade.</p>
-          </div>
-          <div>
-            <p className="font-black text-slate-950">Produto</p>
-            <div className="mt-4 grid gap-3 text-slate-600">
-              <a href="#produto">Plataforma</a>
-              <a href="#precos">Preços</a>
+              <div className="price popular">
+                <h3>Plus</h3>
+                <div className="amount">R$ 199,90 <small>/mês</small></div>
+                <p>✓ Acesso às mesmas funcionalidades</p>
+                <p>✓ Emissão fiscal conforme condições contratuais do plano</p>
+                <a className="btn" href={whatsapp("Olá! Tenho interesse no plano Plus da Nuvix Hub.")}>Conhecer o Plus</a>
+              </div>
             </div>
           </div>
-          <div>
-            <p className="font-black text-slate-950">Empresa</p>
-            <div className="mt-4 grid gap-3 text-slate-600">
-              <a href={contactLink}>Contato</a>
-              <a href="https://nuvix-os-v2.vercel.app">Entrar na Plataforma</a>
+        </section>
+
+        <section className="soft" id="duvidas">
+          <div className="wrap">
+            <p className="eyebrow">Perguntas frequentes</p>
+            <h2>O que você precisa saber</h2>
+            <details>
+              <summary>Posso conhecer o sistema antes de contratar?</summary>
+              <p>Sim. Solicite uma demonstração para avaliar se a NuVixHub atende à sua operação.</p>
+            </details>
+            <details>
+              <summary>A NuVixHub emite nota fiscal de serviço?</summary>
+              <p>Há suporte ao padrão nacional da NFS-e, conforme a compatibilidade da empresa e do município.</p>
+            </details>
+            <details>
+              <summary>Já utilizo outro sistema. Consigo migrar?</summary>
+              <p>A viabilidade de migração e importação dos dados deve ser avaliada conforme seu cenário.</p>
+            </details>
+          </div>
+        </section>
+
+        <span className="ancora" id="contato" />
+        <section className="last" id="conversa">
+          <div className="wrap">
+            <p className="eyebrow">Vamos conversar?</p>
+            <h2>Veja como a NuVixHub pode ajudar sua empresa.</h2>
+            <p>Mostramos a plataforma e conversamos sobre o que você realmente precisa controlar. Sem compromisso de contratação nesta etapa.</p>
+            <div className="actions" style={{ justifyContent: "center" }}>
+              <a className="btn" href={demonstracao} rel="noopener noreferrer" target="_blank">Agendar demonstração ↗</a>
+              <a className="btn outline" href={whatsapp("Olá! Vim pelo site da NuVixHub e quero conhecer o sistema.")} rel="noopener noreferrer" target="_blank">Conversar no WhatsApp ↗</a>
             </div>
           </div>
-          <div>
-            <p className="font-black text-slate-950">Contato</p>
-            <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 font-bold text-slate-700 hover:text-emerald-600">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-white">
-                <WhatsAppIcon size={17} />
-              </span>
-              Fale no WhatsApp
-            </a>
-            <p className="mt-3 text-slate-600">thamirescaruzzo@nuvixhub.com.br</p>
-            <div className="mt-5 grid gap-2 text-sm text-slate-500">
-              <a href="/termos">Termos de Uso</a>
-              <a href="/privacidade">Política de Privacidade</a>
-              <button
-                onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_PREFS_EVENT))}
-                className="text-left hover:text-purple-600"
-              >
-                Preferências de cookies
-              </button>
+        </section>
+      </main>
+
+      <footer>
+        <div className="wrap">
+          <div className="footgrid">
+            <div id="footbrand">
+              <div className="brand"><Marca /></div>
+              <p>Mais clareza para administrar sua empresa.</p>
+              <p>CNPJ 69.406.137/0001-47</p>
+            </div>
+            <div>
+              <h3>Atendimento</h3>
+              <p><a href="mailto:thamirescaruzzo@nuvixhub.com.br">thamirescaruzzo@nuvixhub.com.br</a></p>
+              <p><a href="https://wa.me/5511947460614">WhatsApp comercial</a></p>
+            </div>
+            <div>
+              <h3>Informações legais</h3>
+              <p><a href="/privacidade">Política de privacidade</a></p>
+              <p><a href="/termos">Termos de uso</a></p>
+              <p><BotaoPreferenciasCookies /></p>
             </div>
           </div>
-        </div>
-        <div className="mx-auto mt-10 max-w-7xl border-t border-slate-100 pt-6 text-sm text-slate-400">
-          <p>Nuvix Hub · CNPJ 69.406.137/0001-47</p>
-          <p className="mt-1">© 2026 Nuvix Hub. Todos os direitos reservados.</p>
+          <div className="footbottom">© 2026 Nuvix Hub. Todos os direitos reservados.</div>
         </div>
       </footer>
 
-      <a
-        href={whatsappLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Falar no WhatsApp"
-        className="fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 hover:bg-emerald-600"
-      >
-        <WhatsAppIcon size={28} />
-      </a>
-    </main>
+      <aside aria-label="Contato comercial" className="mobile-cta">
+        <a className="btn outline" href={demonstracao}>Agendar demo</a>
+        <a className="btn whatsapp" href={whatsappDemonstracao}>Falar no WhatsApp</a>
+      </aside>
+
+      <ZoomImagens />
+    </div>
   );
 }
