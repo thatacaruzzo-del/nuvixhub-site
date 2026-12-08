@@ -32,11 +32,11 @@ export function validAnswers(value: unknown): value is number[] {
 export function result(answers: number[]) {
   const operation = operations[answers[0]];
   const topics = [
-    { title: "Emissão fiscal fora do fluxo de gestão", advice: "Centralize os dados usados na emissão e confira os cadastros fiscais.", product: "O módulo fiscal reúne emissão direta com a SEFAZ e gestão empresarial." },
-    { title: "Dificuldade para identificar rejeições fiscais", advice: "Registre os motivos das rejeições e revise os cadastros mais afetados.", product: "Acompanhe os retornos da emissão fiscal em um só lugar." },
-    { title: `Controle operacional a melhorar ao gerenciar ${operation}`, advice: `Centralize os registros para acompanhar ${operation} com uma rotina de conferência.`, product: `Conheça os recursos de gestão da Nuvixhub para acompanhar ${operation}.` },
-    { title: "Visibilidade limitada sobre vendas, recebíveis e lucro", advice: "Concilie recebimentos e despesas e acompanhe o resultado mensal.", product: "Use o financeiro para acompanhar contas a receber e comparar previsto com realizado." },
-    { title: "Vencimento do certificado sem aviso confirmado", advice: "Registre a validade e agende a renovação com antecedência.", product: "Na orientação, avalie como organizar a rotina do certificado junto à emissão fiscal." },
+    { title: "Emissão fiscal fora do fluxo de gestão", short: "Emissão de notas fiscais", advice: "Centralize os dados usados na emissão e confira os cadastros fiscais.", product: "O módulo fiscal reúne emissão direta com a SEFAZ e gestão empresarial." },
+    { title: "Dificuldade para identificar rejeições fiscais", short: "Identificação de rejeições de notas", advice: "Registre os motivos das rejeições e revise os cadastros mais afetados.", product: "Acompanhe os retornos da emissão fiscal em um só lugar." },
+    { title: `Controle operacional a melhorar ao gerenciar ${operation}`, short: `Controle de ${operation.replace(/^(os?|as?) /, "").replace(" e as ", " e ")}`, advice: `Centralize os registros para acompanhar ${operation} com uma rotina de conferência.`, product: `Conheça os recursos de gestão da Nuvixhub para acompanhar ${operation}.` },
+    { title: "Visibilidade limitada sobre vendas, recebíveis e lucro", short: "Acompanhamento de vendas, recebíveis e lucro", advice: "Concilie recebimentos e despesas e acompanhe o resultado mensal.", product: "Use o financeiro para acompanhar contas a receber e comparar previsto com realizado." },
+    { title: "Vencimento do certificado sem aviso confirmado", short: "Aviso de vencimento do certificado digital", advice: "Registre a validade e agende a renovação com antecedência.", product: "Na orientação, avalie como organizar a rotina do certificado junto à emissão fiscal." },
   ];
   const scored = answers.slice(1, 6);
   const score = scored.reduce((total, answer) => total + 2 - answer, 0);
@@ -50,8 +50,14 @@ export function result(answers: number[]) {
 }
 
 export function whatsappUrl(summary: ReturnType<typeof result>) {
-  const topics = summary.difficulties.slice(0, 3).map(item => item.title).join("; ");
-  const message = `Olá! Fiz o diagnóstico empresarial da Nuvixhub.\nSegmento: ${summary.segment}\nPontuação: ${summary.score}/10\nPrincipais dificuldades: ${topics || "Nenhuma indicada pelas respostas"}\nGostaria de uma orientação.`;
+  const topics = summary.difficulties.slice(0, 3).map(item => `• ${item.short}`);
+  const message = [
+    "Olá! Fiz o diagnóstico da Nuvixhub e gostaria de uma orientação para minha empresa.",
+    "",
+    `*Segmento:* ${summary.segment}`,
+    `*Pontuação:* ${summary.score}/10`,
+    ...(topics.length ? ["", "*Pontos de atenção*", ...topics] : []),
+  ].join("\n");
   return `https://wa.me/5511947460614?text=${encodeURIComponent(message)}`;
 }
 
