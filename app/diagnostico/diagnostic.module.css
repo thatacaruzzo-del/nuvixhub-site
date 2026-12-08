@@ -1,0 +1,49 @@
+.shell { --purple: #6436a6; --deep: #432274; --lilac: #f4f0f8; min-height: 100svh; background: white; color: #2b2035; display: flex; flex-direction: column; }
+.header { padding: 20px clamp(20px,6vw,72px); border-bottom: 1px solid #e9e0f1; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--deep); font-weight: 800; font-size: 1.2rem; text-decoration: none; }
+.brand img { border-radius: 9px; }
+.main { width: min(100%, 880px); margin: auto; padding: clamp(24px,6vw,70px) 18px; }
+.intro, .card, .contact { border-radius: 24px; padding: clamp(22px,5vw,54px); border: 1px solid #e9e0f1; }
+.intro { background: var(--lilac); text-align: center; padding-block: clamp(35px,8vw,88px); }
+.intro h1 { font-size: clamp(2.05rem,5.2vw,4.15rem); line-height: 1.07; letter-spacing: -.045em; color: var(--deep); font-weight: 800; margin: 0 auto; max-width: 710px; text-wrap: balance; }
+.intro p { font-size: clamp(1.02rem,2.4vw,1.22rem); margin: 22px auto 30px; color: #594868; max-width: 430px; }
+.card h2, .contact h2 { margin: 18px 0; font-size: clamp(1.55rem,4vw,2.45rem); letter-spacing: -.035em; line-height: 1.16; color: var(--deep); font-weight: 800; }
+.card h3 { font-size: 1.17rem; font-weight: 750; color: var(--deep); margin-top: 25px; margin-bottom: 10px; }
+.progressText { font-weight: 750; color: var(--purple); margin: 0 0 8px; }
+.progress { display: block; width: 100%; height: 10px; border: 0; border-radius: 100px; overflow: hidden; background: var(--lilac); accent-color: var(--purple); }
+.progress::-webkit-progress-bar { background: var(--lilac); }
+.progress::-webkit-progress-value { background: var(--purple); border-radius: 100px; }
+.progress::-moz-progress-bar { background: var(--purple); }
+.options { display: grid; gap: 10px; }
+.options button { display: flex; gap: 10px; justify-content: space-between; align-items: center; border: 1px solid #ddcde9; border-radius: 13px; background: white; text-align: left; padding: 13px 16px; min-height: 49px; color: var(--deep); font-weight: 650; cursor: pointer; }
+.options button:hover, .options button[aria-pressed="true"] { background: var(--lilac); border-color: var(--purple); }
+.primary, .whatsapp { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; border-radius: 12px; padding: 11px 18px; font-weight: 750; text-align: center; cursor: pointer; }
+.primary { background: var(--purple); color: white; border: 1px solid var(--purple); }
+.primary:hover { background: var(--deep); }
+.primary:disabled { opacity: .65; cursor: wait; }
+.back, .footer button { background: transparent; color: var(--deep); cursor: pointer; }
+.back { padding: 10px 0; margin-top: 14px; font-weight: 700; }
+.result { display: grid; gap: 20px; }
+.score { font-size: 3.1rem; line-height: 1.1; color: var(--deep); font-weight: 850; margin-bottom: 10px; }
+.score span { font-size: 1.1rem; font-weight: 650; }
+.details { display: grid; gap: 10px; padding: 0; list-style: none; }
+.details li { background: var(--lilac); border-radius: 10px; padding: 12px 15px; }
+.details p { margin-top: 4px; }
+.products { list-style: disc; padding-left: 20px; }
+.products li + li { margin-top: 6px; }
+.contact { background: var(--lilac); }
+.contact h2 { margin-top: 0; }
+.contact > p { margin-bottom: 18px; }
+.form { display: grid; gap: 13px; }
+.form label { display: grid; gap: 5px; font-weight: 650; }
+.form label > span { font-weight: 450; }
+.form input:not([type="checkbox"]) { background: white; color: #2b2035; border: 1px solid #cbb9db; border-radius: 9px; padding: 10px 12px; width: 100%; min-width: 0; font-size: 16px; }
+.form .consent { grid-template-columns: auto 1fr; align-items: start; gap: 9px; font-size: .9rem; }
+.consent input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--purple); }
+.consent a, .footer a { color: var(--deep); text-decoration: underline; }
+.error { color: #8e2032; }
+.success { padding: 13px; background: white; border: 1px solid #b3d7c1; border-radius: 12px; color: #154b2d; }
+.whatsapp { width: 100%; border: 1px solid #15704c; color: #15583e; background: white; margin-top: 12px; text-decoration: none; }
+.whatsapp:hover { background: #e7f6ee; }
+.footer { padding: 18px; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; font-size: .88rem; }
+.shell :is(button,a,input):focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
