@@ -210,7 +210,7 @@ export default function Home() {
               <p>Tenha a emissão de documentos fiscais integrada à sua rotina de gestão, com acompanhamento das autorizações.</p>
               <div className="caps"><span>NF-e</span><span>NFS-e Nacional</span><span>CT-e</span></div>
               <p className="muted">Disponibilidade sujeita ao tipo de documento, regime e compatibilidade da empresa. NFS-e utiliza o padrão nacional; emissores municipais próprios não são atendidos.</p>
-              <a className="btn" href="#conversa">Conhecer a solução fiscal</a>
+              <a className="btn" href="/emissao-fiscal">Conhecer a solução fiscal</a>
             </div>
           </div>
         </section>
