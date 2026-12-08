@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   const secret = process.env.DIAGNOSTIC_INGEST_SECRET;
   const key = process.env.DIAGNOSTIC_SUPABASE_KEY;
   const url = process.env.DIAGNOSTIC_SUPABASE_URL;
-  const unavailable = "Não foi possível registrar sua solicitação. Tente novamente ou fale pelo WhatsApp.";
+  const unavailable = "Não foi possível registrar sua solicitação. Tente novamente.";
   if (!secret || !key || !url) return json({ message: unavailable }, 503);
   const origin = request.headers.get("origin");
   const expectedOrigin = new URL(request.url).origin;
@@ -67,9 +67,11 @@ export async function POST(request: Request) {
 
   const body = await readBody(request).catch(() => null);
   const name = textField(body?.name, 120);
+  const email = textField(body?.email ?? "", 254);
   const company = textField(body?.company ?? "", 160);
   const phone = typeof body?.phone === "string" && body.phone.length <= 30 && normalizePhone(body.phone);
-  if (!name || name.length < 2 || company === null || !phone || body.consent !== true ||
+  if (!name || name.length < 2 || company === null || !phone || email === null ||
+      (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || body.consent !== true ||
       body.website !== "" || !validAnswers(body.answers)) {
     return json({ message: "Confira os dados e o consentimento antes de enviar." }, 400);
   }
@@ -86,6 +88,7 @@ export async function POST(request: Request) {
     respostas: questions(body.answers[0]).map(({ title, options }, index) => ({
       pergunta: title, resposta: options[body.answers[index]],
     })),
+    email_contato: email || null,
     pontuacao: summary.score,
     dificuldades: summary.difficulties.map(({ title }) => title),
     volume_mensal: summary.volume,
@@ -108,7 +111,7 @@ export async function POST(request: Request) {
     });
     if (!response.ok) return json({ message: unavailable }, 503);
     const outcome = await response.json();
-    if (outcome === "rate_limit") return json({ message: "Limite de envios atingido. Volte mais tarde ou fale pelo WhatsApp." }, 429);
+    if (outcome === "rate_limit") return json({ message: "Limite de envios atingido. Volte mais tarde." }, 429);
     if (outcome === "created" || outcome === "duplicate") {
       return json({ saved: true, created: outcome === "created" }, outcome === "created" ? 201 : 200);
     }
