@@ -15,7 +15,8 @@ export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(COOKIE_CONSENT_KEY); } catch {}
     if (!stored) setVisible(true);
     const abrir = () => setVisible(true);
     window.addEventListener(OPEN_COOKIE_PREFS_EVENT, abrir);
@@ -23,7 +24,7 @@ export default function CookieConsent() {
   }, []);
 
   function decidir(valor: "accepted" | "rejected") {
-    localStorage.setItem(COOKIE_CONSENT_KEY, valor);
+    try { localStorage.setItem(COOKIE_CONSENT_KEY, valor); } catch {}
     window.dispatchEvent(new Event(CONSENT_CHANGED_EVENT));
     setVisible(false);
   }
@@ -31,27 +32,27 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[100] border-t border-slate-200 bg-white px-6 py-5 shadow-[0_-12px_40px_rgba(16,24,40,0.12)]">
+    <div className="sticky bottom-0 z-[100] border-t border-slate-200 bg-white px-3 py-3 sm:px-6 shadow-[0_-12px_40px_rgba(16,24,40,0.12)]">
       <div className="mx-auto flex max-w-5xl flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm leading-6 text-slate-600">
-          Usamos cookies essenciais pro site funcionar e, só com sua permissão, cookies de publicidade (Google Ads e Meta) pra medir o resultado dos nossos anúncios. Veja mais na{" "}
+          Cookies opcionais ajudam a medir anúncios. Você pode aceitar ou recusar sem afetar o diagnóstico. Veja a{" "}
           <a href="/privacidade" className="font-semibold text-purple-700 underline">
             Política de Privacidade
           </a>
           .
         </p>
-        <div className="flex flex-shrink-0 gap-2">
+        <div className="flex w-full flex-shrink-0 gap-2 sm:w-auto">
           <button
             onClick={() => decidir("rejected")}
-            className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-slate-300"
+            className="flex-1 rounded-xl border border-purple-600 px-4 py-2.5 text-sm font-bold text-purple-700"
           >
-            Recusar
+            Recusar opcionais
           </button>
           <button
             onClick={() => decidir("accepted")}
-            className="rounded-xl bg-purple-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-purple-700"
+            className="flex-1 rounded-xl border border-purple-600 px-4 py-2.5 text-sm font-bold text-purple-700"
           >
-            Aceitar
+            Aceitar opcionais
           </button>
         </div>
       </div>
