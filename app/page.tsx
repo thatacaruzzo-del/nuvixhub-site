@@ -2,9 +2,13 @@
 // As capturas usam <img> com versões já prontas em /public/site, e não next/image:
 // assim não consomem a cota de otimização de imagens da Vercel.
 import BotaoPreferenciasCookies from "./components/BotaoPreferenciasCookies";
+import type { Metadata } from "next";
+import PlanCards from "./components/PlanCards";
 import MenuTopo from "./components/MenuTopo";
 import ZoomImagens from "./components/ZoomImagens";
 import "./v7.css";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const demonstracao = "https://tally.so/r/Bz5ERA";
 const whatsapp = (texto: string) => `https://wa.me/5511947460614?text=${encodeURIComponent(texto)}`;
@@ -34,7 +38,7 @@ const telasSistema: Tela[] = [
 ];
 
 const ofertas = [
-  { id: "oferta-comercio", nome: "Comércio", texto: "Vendas, PDV, estoque e financeiro conectados.", botao: "Conversar sobre comércio", mensagem: "Olá! Quero uma demonstração para comércio" },
+  { id: "oferta-comercio", nome: "Comércio", texto: "Registre vendas no PDV, consulte a disponibilidade de produtos por loja e acompanhe o financeiro. Emita NF-e pelo módulo fiscal integrado, conforme a compatibilidade da sua operação.", botao: "Conversar sobre comércio", mensagem: "Olá! Quero uma demonstração para comércio" },
   { id: "oferta-servicos", nome: "Serviços", texto: "Clientes, ordens de serviço, recebimentos e emissão fiscal compatível.", botao: "Conversar sobre serviços", mensagem: "Olá! Quero uma demonstração para serviços" },
   { id: "oferta-contabilidade", nome: "Contabilidade", texto: "Avalie a emissão fiscal para múltiplos CNPJs e as condições do plano para escritórios.", botao: "Conversar sobre contabilidade", mensagem: "Olá! Quero uma demonstração para contabilidade" },
 ];
@@ -206,7 +210,7 @@ export default function Home() {
               <p>Tenha a emissão de documentos fiscais integrada à sua rotina de gestão, com acompanhamento das autorizações.</p>
               <div className="caps"><span>NF-e</span><span>NFS-e Nacional</span><span>CT-e</span></div>
               <p className="muted">Disponibilidade sujeita ao tipo de documento, regime e compatibilidade da empresa. NFS-e utiliza o padrão nacional; emissores municipais próprios não são atendidos.</p>
-              <a className="btn" href="#conversa">Conhecer a solução fiscal</a>
+              <a className="btn" href="/emissao-fiscal">Conhecer a solução fiscal</a>
             </div>
           </div>
         </section>
@@ -248,22 +252,8 @@ export default function Home() {
           <div className="wrap">
             <p className="eyebrow">Planos e preços</p>
             <h2>Investimento previsível para sua empresa.</h2>
-            <div className="prices">
-              <div className="price">
-                <h3>Essencial</h3>
-                <div className="amount">R$ 147,90 <small>/mês</small></div>
-                <p>✓ Acesso às funcionalidades da plataforma</p>
-                <p>✓ Até 50 notas fiscais por mês</p>
-                <a className="btn outline" href={whatsapp("Olá! Tenho interesse no plano Essencial da Nuvix Hub.")}>Conhecer o Essencial</a>
-              </div>
-              <div className="price popular">
-                <h3>Plus</h3>
-                <div className="amount">R$ 199,90 <small>/mês</small></div>
-                <p>✓ Acesso às mesmas funcionalidades</p>
-                <p>✓ Emissão fiscal conforme condições contratuais do plano</p>
-                <a className="btn" href={whatsapp("Olá! Tenho interesse no plano Plus da Nuvix Hub.")}>Conhecer o Plus</a>
-              </div>
-            </div>
+            <PlanCards />
+            <p><a href="/planos">Compare os planos e entenda a emissão fiscal</a></p>
           </div>
         </section>
 
@@ -278,6 +268,10 @@ export default function Home() {
             <details>
               <summary>A NuVixHub emite nota fiscal de serviço?</summary>
               <p>Há suporte ao padrão nacional da NFS-e, conforme a compatibilidade da empresa e do município.</p>
+            </details>
+            <details>
+              <summary>Quantas notas fiscais posso emitir no plano Essencial?</summary>
+              <p>O Essencial inclui até 50 notas fiscais por mês. <a href="/planos">Veja os preços e as condições dos planos.</a></p>
             </details>
             <details>
               <summary>Já utilizo outro sistema. Consigo migrar?</summary>

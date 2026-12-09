@@ -5,6 +5,7 @@ import AdScripts from "./components/AdScripts";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.nuvixhub.com.br"),
   title: "Nuvix Hub | Sistema Operacional Empresarial",
   description:
     "Centralize financeiro, CRM, Ordens de Serviço, RH e indicadores. Pra quem vende produto: PDV, estoque, nota fiscal automática e integração com Mercado Livre, Nuvemshop, Shopee e PedidoOK.",
