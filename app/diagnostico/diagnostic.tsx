@@ -7,9 +7,12 @@ import { COOKIE_CONSENT_KEY, OPEN_COOKIE_PREFS_EVENT } from "../components/Cooki
 import { campaignKeys, normalizePhone, questions, result, whatsappUrl } from "./questionario";
 import styles from "./diagnostic.module.css";
 
+const preview = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
+const draftKey = "nuvix-diagnostic-v2";
 type EventName = "DiagnosticStart" | "DiagnosticComplete" | "Lead" | "DiagnosticWhatsAppClick";
 
 function measure(event: EventName) {
+  if (preview) return;
   track(event);
   try {
     if (localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
@@ -21,6 +24,8 @@ function measure(event: EventName) {
 }
 
 export default function Diagnostic() {
+  const [ready, setReady] = useState(false);
+  const [contact, setContact] = useState({name:"",phone:"",email:"",consent:false});
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState<number[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "saved">("idle");
@@ -37,13 +42,35 @@ export default function Diagnostic() {
   const summary = complete && saved ? result(answers) : null;
 
   useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.answers) && Number.isInteger(d.step) && d.step >= -1 && d.step <= 7 && d.answers.every((v: unknown,i: number) => Number.isInteger(v) && Number(v)>=0 && Number(v)<(questions(d.answers[0])[i]?.options.length ?? 0)) && d.answers.length >= Math.max(0,d.step)) {
+          setAnswers(d.answers); setStep(d.step);
+          if (d.contact) setContact(d.contact);
+          if (d.saved && d.step === 7) setStatus("saved");
+          if (d.campaign) setCampaign(d.campaign);
+        }
+      }
+    } catch {}
+    setReady(true);
     const params = new URLSearchParams(window.location.search);
-    setCampaign(Object.fromEntries(campaignKeys.flatMap(key => {
+    const incoming = Object.fromEntries(campaignKeys.flatMap(key => {
       const value = params.get(key);
       return value ? [[key, value.slice(0, 200)]] : [];
-    })));
+    }));
+    if (Object.keys(incoming).length) setCampaign(incoming);
   }, []);
 
+  useEffect(() => {
+    if (!ready) return;
+    try { sessionStorage.setItem(draftKey, JSON.stringify({step,answers,contact: saved ? undefined : contact,campaign,saved})); } catch {}
+  }, [ready,step,answers,contact,campaign,saved]);
+  useEffect(() => {
+    if (!ready || preview) return;
+    track("DiagnosticStep", {step: saved ? "result" : step < 0 ? "intro" : complete ? "contact" : String(step+1)});
+  }, [ready,step,saved,complete]);
   useEffect(() => {
     if (step >= 0) {
       heading.current?.focus({ preventScroll: true });
@@ -70,7 +97,9 @@ export default function Diagnostic() {
 
   function answer(option: number) {
     const next = [...answers];
+    if (step === 0 && next[0] !== option) next.length = 0;
     next[step] = option;
+    if (!preview) track("DiagnosticAnswer", {step: String(step+1)});
     setAnswers(next);
     if (step === data.length - 1 && !measuredCompletion.current) {
       measuredCompletion.current = true;
@@ -93,26 +122,42 @@ export default function Diagnostic() {
     setStatus("sending");
     setError("");
     try {
-      const token = challenge || await (challengeRequest.current ?? requestChallenge());
-      const response = await fetch("/api/diagnostico", {
+      let token = challenge || await (challengeRequest.current ?? requestChallenge());
+      let response: Response | undefined;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          response = await fetch("/api/diagnostico", {
+        signal: AbortSignal.timeout(12000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          answers, name, phone, email: form.get("email"), company: form.get("company"),
+          answers, name, phone, email: form.get("email"), company: "",
           website: form.get("website"),
           consent: true, campaign, challenge: token,
         }),
-      });
+          });
+          if (response.status === 422 && attempt < 2) {
+            token = await requestChallenge();
+            await new Promise(resolve => setTimeout(resolve, 2100));
+            continue;
+          }
+          if (response.status < 500) break;
+        } catch { response = undefined; }
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
+      }
+      if (!response) throw new Error("network");
       const payload = await response.json();
       if (response.ok && payload.saved === true) {
         setStatus("saved");
         if (payload.created === true) measure("Lead");
         return;
       }
+      if (!preview) track("DiagnosticSubmitError", {code: String(response.status)});
       if (response.status === 422) void requestChallenge();
       setError(payload.message || "Não foi possível enviar. Tente novamente.");
     } catch {
-      setError("Não foi possível enviar. Tente novamente.");
+      if (!preview) track("DiagnosticSubmitError", {code:"network"});
+      setError("Não foi possível enviar. Seus dados foram preservados. Tente novamente.");
     } finally {
       sending.current = false;
       setStatus(current => current === "saved" ? current : "idle");
@@ -129,8 +174,8 @@ export default function Diagnostic() {
       </header>
       <main className={styles.main}>
         {step === -1 && <section className={styles.intro}>
-          <h1>Descubra em 3 minutos o que está travando o lucro da sua empresa.</h1>
-          <p>Responda 7 perguntas rápidas e descubra os pontos cegos da sua gestão.</p>
+          <h1>Descubra onde sua gestão pode melhorar em 3 minutos.</h1>
+          <p>Responda 7 perguntas e receba recomendações para o seu segmento. Gratuito e sem compromisso.</p>
           <button type="button" className={styles.primary} onClick={start}>Começar diagnóstico gratuito</button>
         </section>}
         {step >= 0 && !complete && <section className={styles.card}>
@@ -148,14 +193,13 @@ export default function Diagnostic() {
         </section>}
         {complete && status !== "saved" && <section className={styles.contact}>
           <h2 ref={heading} tabIndex={-1}>Suas respostas estão prontas</h2>
-          <p>Informe seu nome e WhatsApp para ver seu diagnóstico aqui na página.</p>
+          <p>Falta só seu contato para liberar o resultado gratuito.</p>
           <form onSubmit={submit} className={styles.form}>
-            <label>Nome <input name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>
-            <label>Empresa <span>(opcional)</span><input name="company" autoComplete="organization" maxLength={160} /></label>
-            <label>WhatsApp <input name="phone" autoComplete="tel" type="tel" placeholder="(11) 99999-9999" maxLength={30} required /></label>
-            <label>E-mail <span>(opcional)</span><input name="email" autoComplete="email" type="email" maxLength={254} /></label>
+            <label>Nome <input value={contact.name} onChange={e=>setContact(c=>({...c,name:e.target.value}))} name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>
+            <label>WhatsApp <input value={contact.phone} onChange={e=>setContact(c=>({...c,phone:e.target.value}))} name="phone" autoComplete="tel" type="tel" placeholder="(11) 99999-9999" maxLength={30} required /></label>
+            <label>E-mail <span>(opcional)</span><input value={contact.email} onChange={e=>setContact(c=>({...c,email:e.target.value}))} name="email" autoComplete="email" type="email" maxLength={254} /></label>
             <div hidden><label>Site <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-            <label className={styles.consent}><input type="checkbox" name="consent" required />
+            <label className={styles.consent}><input checked={contact.consent} onChange={e=>setContact(c=>({...c,consent:e.target.checked}))} type="checkbox" name="consent" required />
               <span>Autorizo a Nuvixhub a usar meus dados e respostas para entrar em contato pelo WhatsApp sobre o diagnóstico e suas soluções comerciais. Posso retirar meu consentimento pelos canais da <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a>.</span>
             </label>
             {error && <p role="alert" className={styles.error}>{error}</p>}
