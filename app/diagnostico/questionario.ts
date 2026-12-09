@@ -10,11 +10,14 @@ const operations = [
 
 export const volumes = ["Nenhuma atualmente", "Até 50", "De 51 a 200", "Mais de 200"];
 
+const fiscalDocument = ["notas de venda", "notas de venda e distribuição", "notas fiscais de serviço", "notas dos pedidos online", "notas de produção e venda", "documentos fiscais da operação de transporte", "notas fiscais"];
+// Heuristic weights; each row totals 10. Not an empirically calibrated model.
+export const weights = [[2,1,3,3,1],[2,2,3,2,1],[2,1,3,3,1],[2,2,3,2,1],[2,2,3,2,1],[3,2,2,2,1],[2,2,2,3,1]];
 export function questions(segment = 0) {
   return [
     { title: "Qual é o segmento da sua empresa?", options: segments },
-    { title: "Como você realiza a emissão das suas notas fiscais?", options: ["Utilizo um sistema integrado", "Utilizo um emissor separado", "Faço manualmente ou dependo da contabilidade"] },
-    { title: "Quando uma nota fiscal é rejeitada, você consegue identificar o motivo?", options: ["Sim, imediatamente", "Preciso buscar ajuda", "Tenho muita dificuldade"] },
+    { title: `Como você emite ${fiscalDocument[segment] ?? fiscalDocument[0]}?`, options: ["Utilizo um sistema integrado", "Utilizo um emissor separado", "Faço manualmente ou dependo da contabilidade"] },
+    { title: `Quando há uma rejeição na emissão de ${fiscalDocument[segment] ?? fiscalDocument[0]}, você identifica o motivo?`, options: ["Sim, imediatamente", "Preciso buscar ajuda", "Tenho muita dificuldade"] },
     { title: `Como você controla ${operations[segment]}?`, options: ["Em um sistema integrado", "Em planilhas ou sistemas separados", "Não tenho um controle eficiente"] },
     { title: "Você sabe quanto sua empresa vendeu, quanto tem a receber e qual é o seu lucro?", options: ["Sim, acompanho em tempo real", "Consigo acompanhar parcialmente", "Não tenho essas informações facilmente"] },
     { title: "Você recebe avisos antes do vencimento do certificado digital?", options: ["Sim", "Não tenho certeza", "Não"] },
@@ -25,7 +28,7 @@ export function questions(segment = 0) {
 export const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "utm_source_platform", "utm_creative_format", "utm_marketing_tactic"];
 
 export function validAnswers(value: unknown): value is number[] {
-  return Array.isArray(value) && value.length === 7 && questions().every(({ options }, index) =>
+  return Array.isArray(value) && value.length === 7 && questions(value[0]).every(({ options }, index) =>
     Number.isInteger(value[index]) && value[index] >= 0 && value[index] < options.length);
 }
 
@@ -39,9 +42,10 @@ export function result(answers: number[]) {
     { title: "Vencimento do certificado sem aviso confirmado", short: "Aviso de vencimento do certificado digital", advice: "Registre a validade e agende a renovação com antecedência.", product: "Na orientação, avalie como organizar a rotina do certificado junto à emissão fiscal." },
   ];
   const scored = answers.slice(1, 6);
-  const score = scored.reduce((total, answer) => total + 2 - answer, 0);
+  const segmentWeights = weights[answers[0]];
+  const score = Math.round(scored.reduce((total, answer, i) => total + (2 - answer) * segmentWeights[i] / 2, 0));
   const difficulties = topics.filter((_, index) => scored[index] > 0)
-    .sort((a, b) => scored[topics.indexOf(b)] - scored[topics.indexOf(a)]);
+    .sort((a, b) => scored[topics.indexOf(b)] * segmentWeights[topics.indexOf(b)] - scored[topics.indexOf(a)] * segmentWeights[topics.indexOf(a)]);
   return {
     score, difficulties, segment: segments[answers[0]], volume: volumes[answers[6]],
     classification: score <= 3 ? "Sua gestão precisa de atenção" :
