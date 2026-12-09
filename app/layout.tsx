@@ -32,9 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR">
       <body>
         {children}
-        <Analytics />
+        {process.env.VERCEL_ENV === "production" && <Analytics />}
         <CookieConsent />
-        <AdScripts googleAdsId={GOOGLE_ADS_ID} metaPixelId={META_PIXEL_ID} />
+        {process.env.VERCEL_ENV === "production" && <AdScripts googleAdsId={GOOGLE_ADS_ID} metaPixelId={META_PIXEL_ID} />}
       </body>
     </html>
   );
