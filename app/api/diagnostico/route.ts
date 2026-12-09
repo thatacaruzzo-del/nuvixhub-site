@@ -24,7 +24,7 @@ function validChallenge(secret: string, token: unknown) {
 }
 
 export function GET() {
-  const secret = process.env.DIAGNOSTIC_INGEST_SECRET;
+  const secret = (process.env.VERCEL_ENV === "production" ? process.env.DIAGNOSTIC_INGEST_SECRET : process.env.DIAGNOSTIC_TEST_INGEST_SECRET);
   if (!secret) return json({}, 503);
   const issuedAt = Date.now();
   return json({ challenge: `${issuedAt}.${signature(secret, `challenge:${issuedAt}`)}` });
@@ -54,9 +54,9 @@ function textField(value: unknown, maximum: number) {
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.DIAGNOSTIC_INGEST_SECRET;
-  const key = process.env.DIAGNOSTIC_SUPABASE_KEY;
-  const url = process.env.DIAGNOSTIC_SUPABASE_URL;
+  const secret = process.env.VERCEL_ENV === "production" ? process.env.DIAGNOSTIC_INGEST_SECRET : process.env.DIAGNOSTIC_TEST_INGEST_SECRET;
+  const key = process.env.VERCEL_ENV === "production" ? process.env.DIAGNOSTIC_SUPABASE_KEY : process.env.DIAGNOSTIC_TEST_SUPABASE_KEY;
+  const url = process.env.VERCEL_ENV === "production" ? process.env.DIAGNOSTIC_SUPABASE_URL : process.env.DIAGNOSTIC_TEST_SUPABASE_URL;
   const unavailable = "Não foi possível registrar sua solicitação. Tente novamente.";
   if (!secret || !key || !url) return json({ message: unavailable }, 503);
   const origin = request.headers.get("origin");
@@ -90,10 +90,11 @@ export async function POST(request: Request) {
     })),
     email_contato: email || null,
     pontuacao: summary.score,
+    versao_pontuacao: "v2",
     dificuldades: summary.difficulties.map(({ title }) => title),
     volume_mensal: summary.volume,
     utm: campaign,
-    consentimento: { contato_comercial: true, versao: "diagnostico-v1", registrado_em: new Date().toISOString() },
+    consentimento: { contato_comercial: true, versao: "diagnostico-v2", registrado_em: new Date().toISOString() },
   };
 
   const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() || "unknown";
