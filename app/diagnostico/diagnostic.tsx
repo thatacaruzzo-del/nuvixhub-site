@@ -35,6 +35,8 @@ export default function Diagnostic() {
   const challengeRequest = useRef<Promise<string> | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const measuredCompletion = useRef(false);
+  const funnelId = useRef("");
+  const lastStep = useRef("");
   const sending = useRef(false);
   const data = questions(answers[0]);
   const complete = step === data.length;
@@ -54,6 +56,10 @@ export default function Diagnostic() {
         }
       }
     } catch {}
+    try {
+      funnelId.current = sessionStorage.getItem("nuvix-funnel-v2") || crypto.randomUUID();
+      sessionStorage.setItem("nuvix-funnel-v2", funnelId.current);
+    } catch { funnelId.current = crypto.randomUUID(); }
     setReady(true);
     const params = new URLSearchParams(window.location.search);
     const incoming = Object.fromEntries(campaignKeys.flatMap(key => {
@@ -68,8 +74,11 @@ export default function Diagnostic() {
     try { sessionStorage.setItem(draftKey, JSON.stringify({step,answers,contact: saved ? undefined : contact,campaign,saved})); } catch {}
   }, [ready,step,answers,contact,campaign,saved]);
   useEffect(() => {
-    if (!ready || preview) return;
-    track("DiagnosticStep", {step: saved ? "result" : step < 0 ? "intro" : complete ? "contact" : String(step+1)});
+    if (!ready) return;
+    const stage = saved ? "result" : step < 0 ? "intro" : complete ? "contact" : String(step+1);
+    if (lastStep.current === stage) return;
+    lastStep.current = stage;
+    if (!preview) track("DiagnosticStep", {step: stage, funnel: funnelId.current});
   }, [ready,step,saved,complete]);
   useEffect(() => {
     if (step >= 0) {
@@ -77,6 +86,17 @@ export default function Diagnostic() {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [step, saved]);
+
+  useEffect(() => {
+    if (!ready || preview) return;
+    const exit = (event: PageTransitionEvent) => {
+      if (!saved && !event.persisted && lastStep.current) {
+        track("DiagnosticExit", {step: lastStep.current, funnel: funnelId.current});
+      }
+    };
+    window.addEventListener("pagehide", exit);
+    return () => window.removeEventListener("pagehide", exit);
+  }, [ready,saved]);
 
   function requestChallenge() {
     const request = fetch("/api/diagnostico", { cache: "no-store" }).then(async response => {
@@ -99,7 +119,7 @@ export default function Diagnostic() {
     const next = [...answers];
     if (step === 0 && next[0] !== option) next.length = 0;
     next[step] = option;
-    if (!preview) track("DiagnosticAnswer", {step: String(step+1)});
+    if (!preview) track("DiagnosticAnswer", {step: String(step+1), funnel: funnelId.current});
     setAnswers(next);
     if (step === data.length - 1 && !measuredCompletion.current) {
       measuredCompletion.current = true;
@@ -111,10 +131,12 @@ export default function Diagnostic() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current || status === "saved") return;
+    if (!preview) track("DiagnosticSubmitAttempt", {funnel: funnelId.current, step:"contact"});
     const form = new FormData(event.currentTarget);
     const phone = normalizePhone(String(form.get("phone") ?? ""));
     const name = String(form.get("name") ?? "").trim();
     if (name.length < 2 || !phone || form.get("consent") !== "on") {
+      if (!preview) track("DiagnosticSubmitError", {code:"validation", funnel: funnelId.current, step:"contact"});
       setError("Informe seu nome, um WhatsApp com DDD e autorize o contato para continuar.");
       return;
     }
@@ -152,11 +174,11 @@ export default function Diagnostic() {
         if (payload.created === true) measure("Lead");
         return;
       }
-      if (!preview) track("DiagnosticSubmitError", {code: String(response.status)});
+      if (!preview) track("DiagnosticSubmitError", {code: String(response.status), funnel: funnelId.current, step: "contact"});
       if (response.status === 422) void requestChallenge();
       setError(payload.message || "Não foi possível enviar. Tente novamente.");
     } catch {
-      if (!preview) track("DiagnosticSubmitError", {code:"network"});
+      if (!preview) track("DiagnosticSubmitError", {code:"network", funnel: funnelId.current, step: "contact"});
       setError("Não foi possível enviar. Seus dados foram preservados. Tente novamente.");
     } finally {
       sending.current = false;
