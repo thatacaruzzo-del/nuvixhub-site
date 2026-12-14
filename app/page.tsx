@@ -6,7 +6,7 @@ import MenuTopo from "./components/MenuTopo";
 import ZoomImagens from "./components/ZoomImagens";
 import "./v7.css";
 
-const demonstracao = "https://tally.so/r/Bz5ERA";
+const demonstracao = "/demonstracao";
 const whatsapp = (texto: string) => `https://wa.me/5511947460614?text=${encodeURIComponent(texto)}`;
 const whatsappDemonstracao = whatsapp("Olá! Quero conhecer a Nuvix Hub e agendar uma demonstração.");
 
@@ -103,7 +103,7 @@ export default function Home() {
             <div>
               <p className="eyebrow">Gestão empresarial para quem empreende no Brasil</p>
               <h1>Emita notas fiscais, controle suas vendas e organize seu financeiro em um só lugar.</h1>
-              <p className="lead">Sistema de gestão para pequenos negócios, com emissão fiscal integrada e atendimento próximo. Conheça na prática como a Nuvix Hub pode ajudar sua empresa.</p>
+              <p className="lead">ERP para pequenas empresas com emissão de NF-e e NFC-e direta com a SEFAZ. Planos a partir de R$ 147,90 por mês.</p>
               <div className="actions">
                 <a className="btn" href={whatsappDemonstracao}>Conversar pelo WhatsApp →</a>
                 <a className="btn outline" href={demonstracao}>Agendar demonstração gratuita</a>
@@ -203,10 +203,10 @@ export default function Home() {
             <div>
               <p className="eyebrow">NuVixHub Fiscal</p>
               <h2>Emita suas notas fiscais sem depender de outro sistema.</h2>
-              <p>Tenha a emissão de documentos fiscais integrada à sua rotina de gestão, com acompanhamento das autorizações.</p>
+              <p>Emita NF-e e NFC-e diretamente com a SEFAZ e acompanhe as autorizações no ERP. Planos a partir de R$ 147,90 por mês.</p>
               <div className="caps"><span>NF-e</span><span>NFS-e Nacional</span><span>CT-e</span></div>
               <p className="muted">Disponibilidade sujeita ao tipo de documento, regime e compatibilidade da empresa. NFS-e utiliza o padrão nacional; emissores municipais próprios não são atendidos.</p>
-              <a className="btn" href="#conversa">Conhecer a solução fiscal</a>
+              <a className="btn" href={whatsapp("Olá! Quero conhecer o ERP com emissão fiscal direta com a SEFAZ.")}>Falar sobre emissão fiscal</a>{" "}<a className="btn outline" href={demonstracao}>Solicitar demonstração</a>
             </div>
           </div>
         </section>

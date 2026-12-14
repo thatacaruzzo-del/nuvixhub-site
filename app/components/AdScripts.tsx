@@ -2,7 +2,8 @@
 
 import Script from "next/script";
 import { useEffect, useState } from "react";
-import { COOKIE_CONSENT_KEY, CONSENT_CHANGED_EVENT } from "./CookieConsent";
+import { allowed, commercialClick } from "./commercial";
+import { CONSENT_CHANGED_EVENT } from "./CookieConsent";
 
 // Só renderiza os scripts de Google Ads / Meta Pixel depois de consentimento real
 // (banner em CookieConsent.tsx) — nunca antes, e reage na hora se a pessoa mudar de
@@ -11,23 +12,36 @@ export default function AdScripts({ googleAdsId, metaPixelId }: { googleAdsId?: 
   const [consentiu, setConsentiu] = useState(false);
 
   useEffect(() => {
-    const checar = () => setConsentiu(localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted");
+    const checar = () => {
+      const granted = allowed();
+      setConsentiu(granted);
+      const tag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+      const value = granted ? "granted" : "denied";
+      tag?.("consent", "update", { ad_storage: value, ad_user_data: value, ad_personalization: "denied" });
+    };
+    document.addEventListener("click", commercialClick);
+    window.addEventListener("storage", checar);
     checar();
     window.addEventListener(CONSENT_CHANGED_EVENT, checar);
-    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, checar);
+    return () => {
+      window.removeEventListener(CONSENT_CHANGED_EVENT, checar);
+      window.removeEventListener("storage", checar);
+      document.removeEventListener("click", commercialClick);
+    };
   }, []);
 
   if (!consentiu) return null;
 
   return (
     <>
-      {googleAdsId && (
+      {googleAdsId && /^AW-\d+$/.test(googleAdsId) && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${googleAdsId}`} strategy="afterInteractive" />
           <Script id="google-ads-init" strategy="afterInteractive">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
+              gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
               gtag('js', new Date());
               gtag('config', '${googleAdsId}');
             `}

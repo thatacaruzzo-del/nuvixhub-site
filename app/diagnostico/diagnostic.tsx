@@ -1,5 +1,6 @@
 "use client";
 
+import { conversion } from "../components/commercial";
 import Image from "next/image";
 import { track } from "@vercel/analytics";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -106,7 +107,10 @@ export default function Diagnostic() {
       const payload = await response.json();
       if (response.ok && payload.saved === true) {
         setStatus("saved");
-        if (payload.created === true) measure("Lead");
+        if (payload.created === true) {
+          conversion("lead");
+          measure("Lead");
+        }
         return;
       }
       if (response.status === 422) void requestChallenge();
