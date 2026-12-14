@@ -22,11 +22,8 @@ declare global {
 
 export default function Obrigado() {
   useEffect(() => {
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "conversion", {
-        send_to: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID,
-      });
-    }
+    // A conversão do Google Ads fica só em /demonstracao (rótulo próprio, evento de envio do Tally).
+    // Aqui ela não tinha rótulo e não contava; disparar de novo duplicaria a medição.
     if (typeof window.fbq === "function") {
       window.fbq("track", "Lead");
     }

@@ -20,7 +20,7 @@ export function conversion(action: keyof typeof labels) {
   if (!id || !/^AW-\d+$/.test(id) || !label || !/^[\w-]+$/.test(label)) return;
   if (Object.values(labels).filter(value => value === label).length !== 1) return;
   try {
-    (window as TagWindow).gtag?.("event", "conversion", { send_to: id + "/" + label });
+    (window as TagWindow).gtag?.("event", "conversion", { send_to: id + "/" + label, transport_type: "beacon" });
   } catch { /* Falhas da tag não interrompem o atendimento. */ }
 }
 
