@@ -9,6 +9,9 @@ const SHOTS = process.argv[3];
 const PORT = 3123, STUB = 54999;
 const BASE = `http://localhost:${PORT}`;
 const DEMO = "WarvCKvLtswdEL2p8opF", WHATS = "TesteWhats01", LEAD = "TesteLead01";
+// MODE=piloto: build só com AW + rótulo de demonstração (WhatsApp e lead sem rótulo).
+const PILOTO = process.env.MODE === "piloto";
+console.log(`Modo: ${PILOTO ? "PILOTO (só demonstração)" : "COMPLETO (3 conversões)"}`);
 
 // Stub do Supabase: 1ª chamada "created", depois "duplicate".
 let rpcCalls = 0;
@@ -41,8 +44,12 @@ async function ctx(consent) {
       parent.postMessage(JSON.stringify({event:'Tally.FormSubmitted',payload:{formId:'Bz5ERA'}}),'*');
       parent.postMessage(JSON.stringify({event:'Tally.FormSubmitted',payload:{formId:'Bz5ERA'}}),'*');">enviar</button>
       <button id=other onclick="parent.postMessage(JSON.stringify({event:'Tally.FormSubmitted',payload:{formId:'OUTRO'}}),'*')">outro</button>` }));
-  return { context, hits, page: await context.newPage() };
+  const page = await context.newPage();
+  page.on("pageerror", e => jsErrors.push(`${page.url()}: ${e.message}`));
+  page.on("console", m => { if (m.type() === "error" && !/ERR_FAILED|net::|Failed to load resource/.test(m.text())) jsErrors.push(`${page.url()}: ${m.text()}`); });
+  return { context, hits, page };
 }
+const jsErrors = [];
 const withLabel = (hits, label) => hits.conv.filter(u => u.includes(label) || decodeURIComponent(u).includes(label));
 const settle = () => new Promise(r => setTimeout(r, 2500));
 
@@ -52,6 +59,17 @@ const keySrc = await (await fetch(`${BASE}/`)).text();
 // 1. Regressão: páginas respondem 200
 for (const p of ["/", "/demonstracao", "/diagnostico", "/obrigado", "/privacidade", "/termos"]) {
   const r = await fetch(BASE + p); check(`HTTP 200 ${p}`, r.status === 200, String(r.status));
+}
+{ // Varredura de links internos de todas as páginas
+  const seen = new Set(), bad = [];
+  for (const p of ["/", "/demonstracao", "/diagnostico", "/obrigado", "/privacidade", "/termos"]) {
+    const html = await (await fetch(BASE + p)).text();
+    for (const [, h] of html.matchAll(/href="(\/[^"#]*)/g)) {
+      if (seen.has(h) || h.startsWith("/_next")) continue; seen.add(h);
+      const r = await fetch(BASE + h); if (r.status >= 400) bad.push(`${h} ${r.status}`);
+    }
+  }
+  check(`Links internos sem erro (${seen.size} verificados)`, bad.length === 0, bad.join(", "));
 }
 const demoHtml = await (await fetch(BASE + "/demonstracao")).text();
 check("/demonstracao tem title e canonical", demoHtml.includes("Demonstração gratuita do ERP | Nuvix Hub") && demoHtml.includes('rel="canonical" href="https://nuvixhub.com.br/demonstracao"'));
@@ -84,7 +102,10 @@ check("/demonstracao tem H1 com NF-e/NFC-e", /<h1>ERP com emissão de NF-e e NFC
   { const c = hits.conv.filter(u => u.includes("en=conversion")); check("Home: sem conversão só por abrir a página (só page_view)", c.length === 0, `${hits.conv.length} hits, ${c.length} conversões`); }
   await page.locator('a[href^="https://wa.me/5511947460614"]').first().click(); await settle();
   const w = withLabel(hits, WHATS);
-  check("Clique no WhatsApp dispara conversão com rótulo do WhatsApp", w.length >= 1, w[0]?.slice(0, 160));
+  if (PILOTO) {
+    const c = hits.conv.filter(u => u.includes("en=conversion"));
+    check("PILOTO: clique no WhatsApp sem rótulo não envia conversão nem quebra o link", c.length === 0 && page.url().startsWith("https://wa.me/"), `${c.length} conversões, foi para ${page.url().slice(0, 40)}`);
+  } else check("Clique no WhatsApp dispara conversão com rótulo do WhatsApp", w.length >= 1, w[0]?.slice(0, 160));
   check("Clique no WhatsApp NÃO dispara demo nem lead", withLabel(hits, DEMO).length === 0 && withLabel(hits, LEAD).length === 0);
   await context.close();
 }
@@ -128,7 +149,8 @@ async function runDiagnostic(label) {
 {
   const a = await runDiagnostic(1);
   check("Diagnóstico: resultado exibido após gravação", a.shown > 0);
-  check("Diagnóstico novo lead dispara conversão com rótulo de lead", withLabel(a.hits, LEAD).length >= 1, withLabel(a.hits, LEAD)[0]?.slice(0, 160));
+  if (PILOTO) check("PILOTO: lead do diagnóstico grava e mostra resultado sem enviar conversão", a.shown > 0 && a.hits.conv.filter(u => u.includes("en=conversion")).length === 0);
+  else check("Diagnóstico novo lead dispara conversão com rótulo de lead", withLabel(a.hits, LEAD).length >= 1, withLabel(a.hits, LEAD)[0]?.slice(0, 160));
   check("Diagnóstico não dispara rótulo de demo/WhatsApp", withLabel(a.hits, DEMO).length === 0 && withLabel(a.hits, WHATS).length === 0);
   const b = await runDiagnostic(2);
   check("Diagnóstico duplicado (mesmo contato) NÃO conta conversão", b.shown > 0 && withLabel(b.hits, LEAD).length === 0);
@@ -153,6 +175,7 @@ async function runDiagnostic(label) {
   await context.close();
 }
 
+check("Nenhum erro de JavaScript em nenhuma página testada", jsErrors.length === 0, jsErrors.slice(0, 3).join(" || "));
 await browser.close(); server.kill();
 const fails = results.filter(r => !r.ok).length;
 console.log(`\n${results.length - fails}/${results.length} aprovados`);

@@ -1,0 +1,32 @@
+Modo: PILOTO (só demonstração)
+PASS  HTTP 200 /  | 200
+PASS  HTTP 200 /demonstracao  | 200
+PASS  HTTP 200 /diagnostico  | 200
+PASS  HTTP 200 /obrigado  | 200
+PASS  HTTP 200 /privacidade  | 200
+PASS  HTTP 200 /termos  | 200
+PASS  Links internos sem erro (16 verificados)
+PASS  /demonstracao tem title e canonical
+PASS  /demonstracao tem H1 com NF-e/NFC-e
+PASS  Sem consentimento: gtag.js não carrega
+PASS  Sem consentimento: clique no WhatsApp não gera conversão  | 0 hits
+PASS  Cookies recusados: gtag.js não carrega e demo não converte
+PASS  Consentido: gtag.js carrega com AW-18544891069  | https://www.googletagmanager.com/gtag/js?id=AW-18544891069
+PASS  Home: CTAs de demonstração apontam para /demonstracao
+PASS  Home: sem conversão só por abrir a página (só page_view)  | 4 hits, 0 conversões
+PASS  PILOTO: clique no WhatsApp sem rótulo não envia conversão nem quebra o link  | 0 conversões, foi para https://wa.me/5511947460614?text=Ol%C3%A
+PASS  Clique no WhatsApp NÃO dispara demo nem lead
+PASS  Tally de outro formulário não converte
+PASS  Envio do Tally Bz5ERA dispara conversão AW-18544891069/WarvCKvLtswdEL2p8opF  | https://www.googleadservices.com/pagead/conversion/18544891069/?random=1797273017396&cv=11&fst=1797273017396&fmt=7&bg=ffffff&guid=ON&async=1&en=conversion&gtm=4
+PASS  Envio repetido não duplica conversão de demo  | 6 -> 6
+PASS  postMessage de origem diferente de tally.so é ignorado
+PASS  Diagnóstico: resultado exibido após gravação
+PASS  PILOTO: lead do diagnóstico grava e mostra resultado sem enviar conversão
+PASS  Diagnóstico não dispara rótulo de demo/WhatsApp
+PASS  Diagnóstico duplicado (mesmo contato) NÃO conta conversão
+PASS  Stub do banco recebeu exatamente 2 gravações  | 2
+PASS  /obrigado não dispara conversão do Google Ads  | 4 hits page_view, 0 conversão
+PASS  Mobile 390px: /demonstracao sem rolagem horizontal
+PASS  Nenhum erro de JavaScript em nenhuma página testada
+
+29/29 aprovados

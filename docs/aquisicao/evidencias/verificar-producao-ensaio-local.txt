@@ -1,0 +1,13 @@
+PASS  HTTP 200 /  | 200
+PASS  HTTP 200 /demonstracao  | 200
+PASS  HTTP 200 /diagnostico  | 200
+PASS  HTTP 200 /obrigado  | 200
+PASS  HTTP 200 /privacidade  | 200
+PASS  HTTP 200 /termos  | 200
+PASS  Diagnóstico: variáveis presentes (GET devolve desafio assinado)  | HTTP 200
+PASS  Consentimento não dado: nenhuma tag do Google carrega
+PASS  Banner de cookies aparece para visitante novo
+PASS  Consentimento rejected: nenhuma tag do Google carrega
+PASS  Consentido: gtag AW-18544891069 carrega
+
+11/11 aprovados

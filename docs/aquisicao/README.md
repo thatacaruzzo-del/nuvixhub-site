@@ -1,44 +1,51 @@
-# Aquisição Google Ads: estado em 14/12/2026
+# Aquisição Google Ads: versão definitiva para aprovação (14/12/2026)
 
-Branch `feat/aquisicao-erp-20261214`. Conta Google Ads `AW-18544891069`.
+Branch `feat/aquisicao-erp-20261214`, merge limpo no `main` (fast-forward). Conta `AW-18544891069`.
 
-## Pronto e testado
+## Piloto: só a conversão de demonstração
 
-| Conversão | Quando dispara | Rótulo | Estado |
-|---|---|---|---|
-| Demonstração | Envio real do Tally `Bz5ERA` (evento `Tally.FormSubmitted`, origem `tally.so`), 1 vez por visita | `WarvCKvLtswdEL2p8opF` | Validada (E2E) |
-| WhatsApp | Clique em link `wa.me/5511947460614` | `NEXT_PUBLIC_ADS_WHATSAPP_LABEL` | Código validado; falta criar a ação na conta |
-| Diagnóstico | Lead **novo** gravado pelo banco (`created`); duplicado não conta | `NEXT_PUBLIC_ADS_LEAD_LABEL` | Código validado; falta criar a ação na conta |
+| Conversão | Situação no piloto |
+|---|---|
+| Demonstração `WarvCKvLtswdEL2p8opF` | Ativa. Dispara 1 vez no envio real do Tally `Bz5ERA`. |
+| WhatsApp | Código pronto, **inerte** até existir `NEXT_PUBLIC_ADS_WHATSAPP_LABEL`. Link continua funcionando. |
+| Diagnóstico (lead novo) | Código pronto, **inerte** até existir `NEXT_PUBLIC_ADS_LEAD_LABEL`. Lead continua gravando. |
 
-Tudo só dispara com consentimento de cookies aceito. `/obrigado` não dispara mais conversão (antes enviava sem rótulo).
+Ativar depois = criar a ação no Google Ads, mandar o rótulo, eu cadastro a variável e faço deploy. Nada mais muda.
 
-Teste E2E: `node docs/aquisicao/e2e-aquisicao.mjs <pasta-do-site> <pasta-prints>` depois de `next build`
-(precisa do pacote `playwright` instalado fora do projeto). Resultado: `evidencias/e2e-resultado.txt` (27/27).
-Os envios ao Google são interceptados e abortados no teste; nenhuma conversão falsa chega à conta.
+## Evidências (pasta `evidencias/`)
 
-Integração: o site usa gtag direto (`AdScripts.tsx`). O contêiner GTM-5DGCKP8Q **não** é necessário e não foi instalado
-(duas tags medindo a mesma conversão duplicariam a contagem). Google Ads API exige token de desenvolvedor aprovado via
-conta de administrador (análise de dias); por isso a campanha vai por arquivo do Google Ads Editor (gratuito).
+- `e2e-piloto.txt`: 29/29 no build piloto (rotas, 16 links internos, cookies não dado/recusado/aceito, demo converte 1 vez, WhatsApp e diagnóstico sem rótulo não quebram, diagnóstico grava, sem erro de JavaScript, mobile).
+- `e2e-resultado.txt`: 27/27 no build completo (3 conversões).
+- `tally-real.txt` + `tally-real-enviado.png`: **envio real** do formulário Tally pela página `/demonstracao`; o Tally emitiu `Tally.FormSubmitted` (formId `Bz5ERA`) e a página disparou 1 conversão com o rótulo da demo. O gtag manda o par padrão `googleadservices.com/pagead/conversion` + `google.com/pagead/1p-conversion` (é uma conversão só). Hits abortados no teste local. 2 envios de teste ficaram no Tally com nome "TESTE AUTOMATIZADO NUVIX - ignorar" (14/12/2026 18:31 UTC); podem ser apagados.
+- `producao-antes-da-publicacao.txt`: produção hoje = 9/11 (falham só `/demonstracao` 404 e tag ausente, resolvidos pela publicação). Variáveis do diagnóstico presentes e API respondendo.
+- `verificar-producao-ensaio-local.txt`: 11/11 do script pós-publicação ensaiado localmente.
 
-## Campanha (arquivo `google-ads-editor-importacao.csv`)
+Nenhum arquivo de configuração, variável de ambiente, rota de API, Supabase, ERP ou fiscal é alterado por esta branch.
 
-- Só Rede de Pesquisa do Google (sem parceiros, sem Display), status **Pausada**.
-- R$ 10,00/dia de 16/12 a 30/12/2026 (15 dias = teto de R$ 150,00; reserva de R$ 30,00 fica fora).
-- CPC manual R$ 3,00, seg. a sáb. 8h às 20h, português, Brasil.
-- 2 grupos (Emissor NF-e NFC-e; ERP Pequena Empresa), 34 palavras-chave (frase + exata, sem ampla), 57 negativas, 2 anúncios responsivos.
-- Destino: `https://www.nuvixhub.com.br/demonstracao` (UTMs via sufixo de URL final).
-- Regenerar/validar: `node docs/aquisicao/gerar-campanha.mjs <pasta>` (barra título > 30, descrição > 90, caminho > 15 e palavra-chave bloqueada por negativa).
+## Campanha (`google-ads-editor-importacao.csv`, gerada por `gerar-campanha.mjs`)
 
-## Etapa única de autorização (fundadora)
+- Só Rede de Pesquisa, **pausada**. Estado de São Paulo (ID 20106, conferido no arquivo oficial do Google de 06/10/2026), **por presença**.
+- R$ 5,00/dia x 30 dias (16/12/2026 a 14/01/2027) = teto R$ 150,00. O Google pode gastar até 2x num dia, mas não cobra mais que orçamento diário x dias ativos no mês. Reserva de R$ 30,00 fora.
+- CPC manual máx. R$ 2,00. Seg. a sáb., 8h às 20h. Português.
+- 2 grupos, 18 termos em frase e exata (36), 69 negativas. MEI e NFS-e **não** negativados; só buscas de governo e grátis (`das mei`, `emissor nacional`, `portal nacional`, `gratuito`...).
+  - **NFC-e Loja**: quem procura emissor de NFC-e precisa de sistema (maior intenção de compra).
+  - **ERP com Nota Fiscal**: ERP/gestão com NF-e para pequenas empresas.
+- Destino único: `https://www.nuvixhub.com.br/demonstracao` (H1 "ERP com emissão de NF-e e NFC-e direta com a SEFAZ", preço R$ 147,90).
+- O gerador barra: CPC > 2, orçamento x dias > 150, negativa genérica de MEI/NFS-e, título > 30, descrição > 90, palavra-chave bloqueada por negativa, afirmação do anúncio que não existe no site, e termos não comprovados ("PDV", "melhor", "teste grátis").
 
-1. **Publicar o site**: aprovar o merge desta branch no `main` (hoje `/demonstracao` dá 404 em produção).
-2. **Google Ads, Metas > Conversões > Nova > Site > instalar manualmente**: criar
-   "WhatsApp clique" (categoria Contato) e "Diagnóstico lead" (categoria Enviar formulário de lead), contagem "Uma", sem valor.
-   Copiar os 2 rótulos (parte depois da barra em `send_to`).
-3. **Campanha antiga**: no Google Ads Editor, baixar a conta e mudar a campanha antiga para **Pausada** (ou Removida). Conferir que ela não usa orçamento compartilhado.
-4. **Importar** `google-ads-editor-importacao.csv` no Editor (Conta > Importar > Do arquivo), revisar e **Postar**. A campanha entra pausada.
-5. **Ativar** a campanha nova quando quiser começar (data de início/fim ajustável no Editor).
+## Etapa única de intervenção manual
 
-Com os rótulos do passo 2, as variáveis da Vercel (Preview e Production) são:
-`NEXT_PUBLIC_GOOGLE_ADS_ID=AW-18544891069`, `NEXT_PUBLIC_ADS_DEMO_LABEL=WarvCKvLtswdEL2p8opF`,
-`NEXT_PUBLIC_ADS_WHATSAPP_LABEL=<rótulo>`, `NEXT_PUBLIC_ADS_LEAD_LABEL=<rótulo>`, e um novo deploy.
+**1. Responder com a autorização** (e confirmar: o plano de R$ 147,90 inclui emissão de NF-e/NFC-e? Se não, troco "Planos a partir de R$ 147,90" nos anúncios antes de importar). Com isso eu executo:
+   - variáveis de Production na Vercel: `NEXT_PUBLIC_GOOGLE_ADS_ID=AW-18544891069`, `NEXT_PUBLIC_ADS_DEMO_LABEL=WarvCKvLtswdEL2p8opF`;
+   - merge no `main` + push (publica o site);
+   - `verificar-producao.mjs` (esperado 11/11) e `tally-real.mjs` com `POST_PUBLISH=1` (envio de teste real, hit chega ao Google e a resposta HTTP é registrada).
+
+**2. No Google Ads Editor (cerca de 10 min, em uma sessão):**
+   - Baixar a conta. Campanha antiga: status **Pausada**; conferir que não usa orçamento compartilhado.
+   - Conta > Importar > Do arquivo: `google-ads-editor-importacao.csv`. Na campanha nova, conferir Local = Estado de São Paulo e Opções de local = **Presença** (se o Editor ignorar a coluna, marcar manualmente).
+   - Metas: a conversão de demonstração como **Principal**; as outras (se existirem) como secundárias.
+   - Postar. A campanha sobe pausada.
+
+**3. Ativar a campanha** quando quiser (ajustar início/fim mantendo 30 dias).
+
+Recebimento no Google Ads: em até 3 h após o teste do passo 1 o diagnóstico da tag mostra atividade. A coluna "Conversões" só conta envios que vieram de clique em anúncio, então a primeira conversão contada aparece depois que a campanha estiver ativa e alguém pedir demonstração.
