@@ -1,0 +1,9 @@
+PASS  Links internos sem erro (16)
+PASS  desktop: 6 páginas sem erro de JavaScript e sem rolagem horizontal
+PASS  desktop: CTAs da home levam a /demonstracao e WhatsApp
+PASS  desktop: WhatsApp abre e (sem rótulo no piloto) não envia conversão  | 0 conversões
+PASS  celular: 6 páginas sem erro de JavaScript e sem rolagem horizontal
+PASS  celular: CTAs da home levam a /demonstracao e WhatsApp
+PASS  celular: WhatsApp abre e (sem rótulo no piloto) não envia conversão  | 0 conversões
+
+7/7 aprovados

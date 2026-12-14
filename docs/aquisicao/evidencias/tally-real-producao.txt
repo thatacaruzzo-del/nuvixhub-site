@@ -1,0 +1,6 @@
+   hit: www.googleadservices.com/pagead/conversion/18544891069/
+   hit: www.google.com/pagead/1p-conversion/18544891069/
+PASS  Tally real emitiu Tally.FormSubmitted para a página  | {"event":"Tally.FormSubmitted","payload":{"id":"PRVQO20","formId":"Bz5ERA","formName":"Solicitação de Demonstração - Nuvix Hub","respondentId":"0Q2J5Ny","createdAt":"2026-12-14T18:41:32.807Z","fields"
+PASS  Conversão de demonstração registrada 1 vez (endpoint googleadservices) com AW-18544891069/WarvCKvLtswdEL2p8opF  | 1 conversão, 2 hit(s) no total https://www.googleadservices.com/pagead/conversion/18544891069/?random=1797273692810&cv=11&fst=1797273692810&fmt=7&bg=ff
+PASS  Google respondeu ao hit de conversão  | status 200
+Envio marcado como: TESTE AUTOMATIZADO NUVIX - ignorar (2026-12-14T18:41 UTC)

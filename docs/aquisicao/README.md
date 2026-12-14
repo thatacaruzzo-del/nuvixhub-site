@@ -1,4 +1,22 @@
-# Aquisição Google Ads: versão definitiva para aprovação (14/12/2026)
+# Aquisição Google Ads: piloto publicado (14/12/2026)
+
+## Publicação (autorizada e feita em 14/12/2026)
+
+- Plano conferido nas regras do produto: R$ 147,90 = plano interno "Pro" (Efí 14790), libera `notas_fiscais` (NF-e, NFC-e, NFS-e),
+  cota de 50 notas/mês somando os três tipos (`plano_cota_nf`, `checarCotaNF` em `emitir-nfe` e `emitir-nfce`).
+- Vercel Production: `NEXT_PUBLIC_GOOGLE_ADS_ID` e `NEXT_PUBLIC_ADS_DEMO_LABEL` criadas; `DIAGNOSTIC_*` intactas.
+- `main` avançado por fast-forward `0fdd456..69c51cc`; deploy de produção concluído.
+- `evidencias/producao-depois-da-publicacao.txt`: 11/11. `evidencias/regressao-producao.txt`: 7/7 (16 links, 6 páginas sem erro em desktop e celular).
+- `evidencias/tally-real-producao.txt`: envio real em produção, conversão `AW-18544891069/WarvCKvLtswdEL2p8opF` enviada 1 vez e **Google respondeu HTTP 200**.
+- 3 envios de teste no Tally com nome "TESTE AUTOMATIZADO NUVIX - ignorar" (18:31 e 18:41 UTC); podem ser apagados.
+
+## Travas do teto de R$ 150 (pagamento por Pix, pré-pago)
+
+1. **Saldo**: o Google só gasta o saldo pré-pago. Antes do Pix, ver o saldo atual (Faturamento > Resumo). Pagar por Pix só o que faltar para R$ 150,00. A reserva de R$ 30 fica fora do Google Ads.
+2. **Regra automática** (Ferramentas > Regras > Campanhas > Pausar): campanha piloto, condição "Custo > R$ 140" no período "Todo o período", frequência "A cada hora".
+3. **Orçamento total da campanha** (se o Editor oferecer ao importar): trocar para "Orçamento total" R$ 150, 30 dias, antes de postar. O Google diz: "you will never be charged more than your total budget". O tipo não pode ser mudado depois de postar.
+
+# Versão aprovada
 
 Branch `feat/aquisicao-erp-20261214`, merge limpo no `main` (fast-forward). Conta `AW-18544891069`.
 
